@@ -1,7 +1,8 @@
+//Purpose of Axios - to centralize API configuration and authentication so that you don't have to manually attach the JWT to every request.
 import axios from "axios";
 
 const axiosInstance = axios.create({
-  baseURL: process.env.BACKEND_URL,
+  baseURL: process.env.BACKEND_URL, //Specifies the common backend URL for all API requests.
   headers: {
     "Content-Type": "application/json",
   },

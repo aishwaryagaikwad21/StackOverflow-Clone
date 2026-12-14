@@ -70,7 +70,7 @@ const Navbar = ({ handleslidein }: any) => {
               </Link>
 
               <button
-                onClick={handlelogout}
+                onClick={() => Logout()}
                 className="text-sm font-medium text-[#454545] bg-[#e7f8fe] hover:bg-[#d3e4eb] border border-blue-500 px-4 py-1.5 rounded transition"
               >
                 Log out

@@ -91,13 +91,25 @@ export default function Home() {
       </Mainlayout>
     );
   }
+
   if (!question || question.length === 0) {
     return (
-      <Mainlayout>
-        <div className="text-center text-gray-500 mt-4">No question found.</div>
-      </Mainlayout>
+        <Mainlayout>
+            <div className="text-center mt-4">
+                <p className="text-gray-500">
+                    No questions found.
+                </p>
+
+                <button
+                    onClick={() => router.push("/ask")}
+                    className="bg-blue-600 text-white px-4 py-2 rounded mt-4 cursor-pointer"
+                >
+                    Ask Question
+                </button>
+            </div>
+        </Mainlayout>
     );
-  }
+}
 
   return (
     <Mainlayout>

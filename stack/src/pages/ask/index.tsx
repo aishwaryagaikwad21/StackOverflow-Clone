@@ -38,7 +38,7 @@ const index = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) {
-      toast.error("PLlease login to ask question");
+      toast.error("Please login to ask question");
       router.push("/auth");
       return;
     }
@@ -172,7 +172,7 @@ const index = () => {
 
               <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-4">
                 <Button type="submit" className="bg-blue-600 text-white">
-                  Review your question
+                  Post your question
                 </Button>
               </div>
             </CardContent>
