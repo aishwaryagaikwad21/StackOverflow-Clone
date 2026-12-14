@@ -20,6 +20,7 @@ export const Askanswer = async (req, res) => {
     return;
   }
 };
+
 const updatenoofanswer = async (_id, noofanswer) => {
   try {
     await question.findByIdAndUpdate(_id, { $set: { noofanswer: noofanswer } });

@@ -7,7 +7,7 @@ const questionschema = mongoose.Schema(
     questiontags: { type: [String], required: true },
     noofanswer: { type: Number, default: 0 },
     upvote: { type: [String], default: [] },
-    downvote: { type: [String], default: [] },
+    downvote: { type: [String], default: [] }, 
     userposted: { type: String },
     userid: { type: String },
     askedon: { type: Date, default: Date.now },

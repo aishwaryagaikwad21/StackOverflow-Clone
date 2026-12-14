@@ -3,16 +3,38 @@ import question from "../models/question.js";
 
 
 export const Askquestion = async (req, res) => {
-  const { postquestiondata } = req.body;
-  const postques = new question({ ...postquestiondata });
-  try {
-    await postques.save();
-    res.status(200).json({ data: postques });
-  } catch (error) {
-    console.log(error);
-    res.status(500).json("something went wrong..");
-    return;
-  }
+    try {
+        const {
+            questiontitle,
+            questionbody,
+            questiontags
+        } = req.body.postquestiondata ?? {};
+
+        const postques = new question({
+            questiontitle,
+            questionbody,
+            questiontags,
+            userposted: req.user.name,
+            userid: req.user._id
+        });
+
+        await postques.save();
+
+        return res.status(201).json({
+            data: postques
+        });
+
+    } catch (error) {
+        console.error(error);
+
+        return res.status(
+            error.name === "ValidationError" ? 400 : 500
+        ).json({
+            message: error.name === "ValidationError"
+                ? error.message
+                : "Something went wrong"
+        });
+    }
 };
 
 export const getallquestion = async (req, res) => {
