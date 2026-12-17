@@ -180,7 +180,7 @@ export default function Home() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <Link
-                      href={`/questions/${question._id}`}
+                      href={`/question/${question._id}`}
                       className="text-blue-600 hover:text-blue-800 text-base lg:text-lg font-medium mb-2 block"
                     >
                       {question.questiontitle}
