@@ -264,7 +264,12 @@ const QuestionDetail = ({ questionId }: any) => {
         const matchedquestion = res.data.data.find(
           (u: any) => u._id === questionId
         );
-        setanswer(matchedquestion.answer);
+        if (!matchedquestion) {
+          setquestion(null);
+          setanswer([]);
+          return;
+        }
+        setanswer(matchedquestion.answer ?? []);
         setquestion(matchedquestion);
       } catch (error) {
         console.log(error);
