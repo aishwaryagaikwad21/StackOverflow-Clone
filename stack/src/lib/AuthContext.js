@@ -6,11 +6,12 @@ import axiosInstance from "./axiosinstance";
 import { toast } from "react-toastify";
 import { useContext } from "react";
 import { jwtDecode } from "jwt-decode";
+import { useRouter } from "next/router";
 const AuthContext = createContext(); //creates mechanism for sharing data across multiple components without manually passing  props through every component/ prop drilling
 
 export const AuthProvider = ({ children }) => { //wrapper component that provides authentication functionality to all its descendant components.
   //this component wraps your entire Next.js application with this provider in _app.tsx
-  
+  const router = useRouter();
   const [user, setUser] = useState(null);
   const [initializing, setInitializing] = useState(true);
 
@@ -88,6 +89,7 @@ export const AuthProvider = ({ children }) => { //wrapper component that provide
     setUser(null);
     localStorage.removeItem("user");
     toast.info(message);
+    router.push('/auth')
   };
 
   useEffect(() => {
