@@ -1,3 +1,4 @@
+// @ts-ignore Next.js processes this CSS import at build time.
 import "@/styles/globals.css";
 import type { AppProps } from "next/app";
 import { ToastContainer } from "react-toastify";

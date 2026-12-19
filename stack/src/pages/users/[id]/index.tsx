@@ -198,10 +198,10 @@ const index = () => {
                         </div>
                       </div>
 
-                      {/* Tags/Skills Section */}
+                      {/* Add Tags */}
                       <div className="space-y-4">
                         <h3 className="text-lg font-semibold">
-                          Skills & Technologies
+                          Add Tags
                         </h3>
 
                         <div className="space-y-3">
@@ -209,7 +209,7 @@ const index = () => {
                             <Input
                               value={newTag}
                               onChange={(e) => setNewTag(e.target.value)}
-                              placeholder="Add a skill or technology"
+                              placeholder="Add a skill or technology tags"
                               onKeyPress={(e) =>
                                 e.key === "Enter" && handleAddTag()
                               }
