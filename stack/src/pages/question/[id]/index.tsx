@@ -9,7 +9,7 @@ const index = () => {
   return (
     <Mainlayout>
       <div>
-        <QuestionDetail questionId={Array.isArray(id) ? id[0] : id} />
+        <QuestionDetail questionId={Array.isArray(id) ? id[0] : id} /> 
       </div>
     </Mainlayout>
   );
