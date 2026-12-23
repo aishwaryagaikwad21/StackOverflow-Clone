@@ -1,9 +1,11 @@
 import crypto from "node:crypto";
 
+//generate raw token
 export const generateResetToken = () => {
     return crypto.randomBytes(32).toString("hex");
 };
 
+//generate hash of the resetToken
 export const hashResetToken = (token) => {
     return crypto
         .createHash("sha256")

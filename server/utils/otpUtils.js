@@ -6,10 +6,7 @@ export const generateOTP = () => {
     return otp.toString().padStart(6, "0") //js can generate only 2/3/4 etc digits which is not 6 digits, padstart method adds characters to the beginning of a string until it reaches the specified length
 }
 
-// console.log(generateOTP())
-// console.log(generateOTP())
-// console.log(generateOTP())
-
+//hash the 6-digit otp 
 export const hashOTP = (otp, userId) => {
     const secret = process.env.OTP_SECRET
 
