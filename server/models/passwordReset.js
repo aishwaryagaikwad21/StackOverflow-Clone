@@ -20,6 +20,11 @@ const passwordResetSchema = new mongoose.Schema({
             default: null
         },
 
+        otpIssuedAt: {
+            type: Date,
+            default: null
+        },
+
         otpExpiresAt: {
             type: Date,
             default: null
@@ -54,7 +59,7 @@ const passwordResetSchema = new mongoose.Schema({
 
         expiresAt: {
             type: Date,
-            required: true
+            default: null
         },
     },
     {
