@@ -67,10 +67,10 @@ export const requestOtp = async (email) => {
     
     console.log('User can reset the password');
 
-    console.log("Eligibility checks passed"); //when simultaneous requests are send
+    //console.log("Eligibility checks passed"); //when simultaneous requests are send
 
     // Temporary delay for concurrency testing
-    await new Promise(resolve => setTimeout(resolve, 3000));
+    //await new Promise(resolve => setTimeout(resolve, 3000));
 
     await issueOtp(findUser);
 
@@ -80,11 +80,11 @@ const issueOtp = async (findUser) => {
     
     //7. generate OTP
     const rawOtp = generateOTP()
-    console.log(rawOtp)
+    //console.log(rawOtp)
 
     //8. Hash OTP
     const hashedOtp = hashOTP(rawOtp, findUser._id)
-    console.log(hashedOtp)
+    //console.log(hashedOtp)
 
     //9. Calculate issuance and OTP expiration timestamp
     const otpIssuedAt = new Date()
@@ -140,7 +140,7 @@ const issueOtp = async (findUser) => {
                     runValidators: true
                 }
             );
-            console.log(updatedReset)
+            //console.log(updatedReset)
 
             // Step 11: Send OTP only after successful persistence
 
@@ -155,6 +155,37 @@ const issueOtp = async (findUser) => {
         }
 
     //12. send OTP through mail
+
+    const result = await sendEmail({
+        to: findUser.email,
+
+        subject: "CodeQuest - Password Reset Request",
+
+        text: `Your password reset OTP is ${rawOtp}.
+        This OTP is valid for 5 minutes.
+        If you did not request a password reset, ignore this email.`,
+
+        html: `
+            <h2>Password Reset Request</h2>
+
+            <p>We received a request to reset your password.</p>
+
+            <p>Your verification code is:</p>
+
+            <h1>${rawOtp}</h1>
+
+            <p>This OTP is valid for <strong>5 minutes</strong>.</p>
+
+            <p>If you did not request a password reset,
+            you can safely ignore this email.</p>
+
+            <p>Do not share this OTP with anyone.</p>
+
+            <p>Regards,<br>CodeQuest Team</p>
+        `
+    });
+
+    //console.log("Email submitted:", result.messageId);
 
     //13. Handle email delivery results
 }

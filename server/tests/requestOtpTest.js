@@ -10,7 +10,7 @@ const testRequestOtp = async () => {
 
         const result = await requestOtp("aishwaryagaikwad21@gmail.com");
 
-        console.log("Result:", result);
+        //console.log("Result:", result);
 
     } catch (error) {
         console.error("Test failed:", error.message);
