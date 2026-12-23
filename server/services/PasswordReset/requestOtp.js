@@ -1,0 +1,160 @@
+import user from '../../models/auth.js'
+import PasswordReset from '../../models/passwordReset.js'
+import { generateOTP, hashOTP } from '../../utils/otpUtils.js'
+import { sendEmail } from '../email.service.js'
+
+  const OTP_EXPIRY_MS = 5 * 60 * 1000;
+
+ const RESET_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+
+ const OTP_RESEND_INTERVAL_MS = 60 * 1000;
+
+export const requestOtp = async (email) => {
+
+    //1. Normalize email
+    const normalizedEmail = email.trim().toLowerCase();
+    
+    //2. Find registered user
+    const findUser = await user.findOne({
+        email: normalizedEmail
+    }).select("_id email");
+
+    //3. return if user doesn not exist
+    if (!findUser) {
+        console.log('User NOT found')
+        return;
+    }
+
+    //return findUser
+
+    //4. retrieve password reset document
+    const passwordReset = await PasswordReset.findOne({
+        userId: findUser._id
+    });
+    //console.log(passwordReset)
+
+    //5. If doc does NOT exist - skip cooldown and resend checks, go to step 7
+
+    //6. If doc does exist - check for the 24 hour cooldown and 60-second resend restriction
+    //check 24-hour cooldown
+    if(passwordReset){
+        const now = Date.now();
+        
+        //24 hours cooldown check
+        if(passwordReset.completedAt){
+            
+            //console.log("Completed at:", passwordReset.completedAt);
+            const elapsedTime = now - passwordReset.completedAt.getTime()
+            //console.log("Elapsed hours:", elapsedTime / (60 * 60 * 1000));
+            if (elapsedTime < RESET_COOLDOWN_MS) {
+                //console.log("Remaining hours:", Math.max(0, RESET_COOLDOWN_MS - elapsedTime) / (60 * 60 * 1000)); //no need to round - keep the comparison in milliseconds to maintain precision 
+                console.log('Reset NOT allowed. Wait for 24hours after previous reset')
+                return;
+            }
+        }
+
+        //check 60-second OTP resend restriction
+        if (passwordReset.otpIssuedAt) {
+
+            const elapsedSinceOtp = now - passwordReset.otpIssuedAt.getTime();
+
+            if (elapsedSinceOtp < OTP_RESEND_INTERVAL_MS) {
+                console.log("OTP resend NOT allowed yet");
+                return;
+            }
+        }
+    }
+    
+    console.log('User can reset the password');
+
+    console.log("Eligibility checks passed"); //when simultaneous requests are send
+
+    // Temporary delay for concurrency testing
+    await new Promise(resolve => setTimeout(resolve, 3000));
+
+    await issueOtp(findUser);
+
+};
+
+const issueOtp = async (findUser) => {
+    
+    //7. generate OTP
+    const rawOtp = generateOTP()
+    console.log(rawOtp)
+
+    //8. Hash OTP
+    const hashedOtp = hashOTP(rawOtp, findUser._id)
+    console.log(hashedOtp)
+
+    //9. Calculate issuance and OTP expiration timestamp
+    const otpIssuedAt = new Date()
+    const otpExpiresAt = new Date(otpIssuedAt.getTime() + OTP_EXPIRY_MS);
+
+
+    console.log("Validity in minutes:",(otpExpiresAt.getTime() - otpIssuedAt.getTime()) / 60000);
+
+    //10.A.)Prepare doc data 
+        const resetData = {
+            userId: findUser._id,
+            email: findUser.email,
+            otpHash: hashedOtp,
+            otpIssuedAt: otpIssuedAt,
+            otpExpiresAt: otpExpiresAt,
+            attempts: 0,
+            verifiedAt: null,
+            resetTokenHash: null,
+            resetTokenExpiresAt: null,
+            completedAt: null,
+            expiresAt: null
+        };
+
+    //10.B) create doc if absent OR update doc if present
+    const cooldownCutoff = new Date(otpIssuedAt.getTime() - RESET_COOLDOWN_MS);
+    const resendCutoff = new Date(otpIssuedAt.getTime() - OTP_RESEND_INTERVAL_MS);    
+    const filter = {
+            userId: findUser._id,
+
+            $and: [
+                {
+                    $or: [
+                        { completedAt: null },
+                        { completedAt: { $lte: cooldownCutoff } }
+                    ]
+                },
+                {
+                    $or: [
+                        { otpIssuedAt: null },
+                        { otpIssuedAt: { $lte: resendCutoff } }
+                    ]
+                }
+            ]
+        };
+
+        try {
+            const updatedReset = await PasswordReset.findOneAndUpdate(
+                filter,
+                { $set: resetData },
+                {
+                    upsert: true,
+                    new: true,
+                    runValidators: true
+                }
+            );
+            console.log(updatedReset)
+
+            // Step 11: Send OTP only after successful persistence
+
+        } catch (error) {
+
+            if (error.code === 11000 && error.keyPattern?.userId) {
+                console.log("OTP request blocked by concurrent request or restriction");
+                return;
+            }
+
+            throw error;
+        }
+
+    //12. send OTP through mail
+
+    //13. Handle email delivery results
+}
