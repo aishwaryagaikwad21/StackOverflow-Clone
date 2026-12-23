@@ -70,7 +70,7 @@ export const requestOtp = async (email) => {
     //console.log("Eligibility checks passed"); //when simultaneous requests are send
 
     // Temporary delay for concurrency testing
-    //await new Promise(resolve => setTimeout(resolve, 3000));
+    await new Promise(resolve => setTimeout(resolve, 3000));
 
     await issueOtp(findUser);
 
@@ -155,37 +155,43 @@ const issueOtp = async (findUser) => {
         }
 
     //12. send OTP through mail
+        try{
+            const result = await sendEmail({
+                to: findUser.email,
 
-    const result = await sendEmail({
-        to: findUser.email,
+                subject: "CodeQuest - Password Reset Request",
 
-        subject: "CodeQuest - Password Reset Request",
+                text: `Your password reset OTP is ${rawOtp}.
+                This OTP is valid for 5 minutes.
+                If you did not request a password reset, ignore this email.`,
 
-        text: `Your password reset OTP is ${rawOtp}.
-        This OTP is valid for 5 minutes.
-        If you did not request a password reset, ignore this email.`,
+                html: `
+                    <h2>Password Reset Request</h2>
 
-        html: `
-            <h2>Password Reset Request</h2>
+                    <p>We received a request to reset your password.</p>
 
-            <p>We received a request to reset your password.</p>
+                    <p>Your verification code is:</p>
 
-            <p>Your verification code is:</p>
+                    <h1>${rawOtp}</h1>
 
-            <h1>${rawOtp}</h1>
+                    <p>This OTP is valid for <strong>5 minutes</strong>.</p>
 
-            <p>This OTP is valid for <strong>5 minutes</strong>.</p>
+                    <p>If you did not request a password reset,
+                    you can safely ignore this email.</p>
 
-            <p>If you did not request a password reset,
-            you can safely ignore this email.</p>
+                    <p>Do not share this OTP with anyone.</p>
 
-            <p>Do not share this OTP with anyone.</p>
+                    <p>Regards,<br>CodeQuest Team</p>
+                `
+            });
 
-            <p>Regards,<br>CodeQuest Team</p>
-        `
-    });
+            console.log("Email submitted:", result.messageId);
+        }
+        catch(error){
+            console.error("OTP email submission failed", {
+                code: error.code,
+                responseCode: error.responseCode
+            });
+        }
 
-    //console.log("Email submitted:", result.messageId);
-
-    //13. Handle email delivery results
 }
