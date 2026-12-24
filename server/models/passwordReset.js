@@ -36,6 +36,17 @@ const passwordResetSchema = new mongoose.Schema({
             min: 0
         },
 
+        otpRequestCount: {
+            type: Number,
+            default: 0,
+            min: 0
+        },
+
+        otpRequestWindowStartedAt: {
+            type: Date,
+            default: null
+        },
+
         verifiedAt:{
             type: Date,
             default: null

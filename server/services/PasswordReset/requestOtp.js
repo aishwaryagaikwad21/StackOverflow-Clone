@@ -3,11 +3,15 @@ import PasswordReset from '../../models/passwordReset.js'
 import { generateOTP, hashOTP } from '../../utils/otpUtils.js'
 import { sendEmail } from '../email.service.js'
 
-  const OTP_EXPIRY_MS = 5 * 60 * 1000;
+const OTP_EXPIRY_MS = 5 * 60 * 1000; //5 min limit on otp validity
 
- const RESET_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+const RESET_COOLDOWN_MS = 24 * 60 * 60 * 1000; //24 hours restriction post-successful password-reset process
 
- const OTP_RESEND_INTERVAL_MS = 60 * 1000;
+const OTP_RESEND_INTERVAL_MS = 60 * 1000; //resend OTP after 1 min
+
+const MAX_OTP_REQUESTS = 5; //5 attempts to enter OTP properly
+
+const OTP_REQUEST_WINDOW_MS = 60 * 60 * 1000; //1 hour window after 5 unsuccessful attempts at OTP verification 
 
 export const requestOtp = async (email) => {
 
@@ -35,9 +39,12 @@ export const requestOtp = async (email) => {
 
     //5. If doc does NOT exist - skip cooldown and resend checks, go to step 7
 
-    //6. If doc does exist - check for the 24 hour cooldown and 60-second resend restriction
+    //6. If doc does exist - check for the 24 hour cooldown and 60-second resend restriction and check hourly OTP issuance limit
+    
+                
+    //                               ---PRELIMINARY CHECKS---
     //check 24-hour cooldown
-    if(passwordReset){
+    if(passwordReset){ //doc exists
         const now = Date.now();
         
         //24 hours cooldown check
@@ -63,6 +70,22 @@ export const requestOtp = async (email) => {
                 return;
             }
         }
+
+        //check hourly OTP issuance limit or more than 5 failed attempts
+        // Check hourly OTP issuance limit
+        if (passwordReset.otpRequestWindowStartedAt) {
+
+            const elapsedSinceWindowStart = now - passwordReset.otpRequestWindowStartedAt.getTime();
+
+            const isWindowActive = elapsedSinceWindowStart < OTP_REQUEST_WINDOW_MS;
+
+            const isLimitReached = passwordReset.otpRequestCount >= MAX_OTP_REQUESTS;
+
+            if (isWindowActive && isLimitReached) {
+                console.log("Hourly OTP request limit reached");
+                return;
+            }
+        }
     }
     
     console.log('User can reset the password');
@@ -70,7 +93,7 @@ export const requestOtp = async (email) => {
     //console.log("Eligibility checks passed"); //when simultaneous requests are send
 
     // Temporary delay for concurrency testing
-    await new Promise(resolve => setTimeout(resolve, 3000));
+    //await new Promise(resolve => setTimeout(resolve, 3000));
 
     await issueOtp(findUser);
 
@@ -110,34 +133,105 @@ const issueOtp = async (findUser) => {
 
     //10.B) create doc if absent OR update doc if present
     const cooldownCutoff = new Date(otpIssuedAt.getTime() - RESET_COOLDOWN_MS);
-    const resendCutoff = new Date(otpIssuedAt.getTime() - OTP_RESEND_INTERVAL_MS);    
-    const filter = {
-            userId: findUser._id,
+    const resendCutoff = new Date(otpIssuedAt.getTime() - OTP_RESEND_INTERVAL_MS); 
+    const requestWindowCutoff = new Date(otpIssuedAt.getTime() - OTP_REQUEST_WINDOW_MS); //to compare with windowStartedAt or not
 
-            $and: [
-                {
-                    $or: [
-                        { completedAt: null },
-                        { completedAt: { $lte: cooldownCutoff } }
-                    ]
-                },
-                {
-                    $or: [
-                        { otpIssuedAt: null },
-                        { otpIssuedAt: { $lte: resendCutoff } }
-                    ]
-                }
-            ]
-        };
+    const isNewWindowRequired = {
+        $or: [
+            {
+                $eq: [  //condition 1: No previous window exists (null or missing).
+                    { $ifNull: ["$otpRequestWindowStartedAt", null] },
+                    null
+                ]
+            },
+            {
+                $lte: [   //condition 2: The previous window has expired (windowStartedAt <= requestWindowCutoff).
+                    "$otpRequestWindowStartedAt",
+                    requestWindowCutoff
+                ]
+            }
+        ]
+    }
+     
+    const filter = {
+        userId: findUser._id,
+
+        $and: [
+            // 1. Check 24-hour password reset cooldown
+            {
+                $or: [
+                    { completedAt: null },
+                    { completedAt: { $lte: cooldownCutoff } }
+                ]
+            },
+
+            // 2. Check 60-second OTP resend restriction
+            {
+                $or: [
+                    { otpIssuedAt: null },
+                    { otpIssuedAt: { $lte: resendCutoff } }
+                ]
+            },
+
+            // 3. Check hourly OTP issuance restriction
+            {
+                $or: [
+                    { otpRequestWindowStartedAt: null },
+
+                    {
+                        otpRequestWindowStartedAt: {
+                            $lte: requestWindowCutoff
+                        }
+                    },
+
+                    {
+                        otpRequestCount: {
+                            $lt: MAX_OTP_REQUESTS
+                        }
+                    },
+
+                    { otpRequestCount: { $exists: false } }
+                ]
+            }
+        ]
+    };
 
         try {
             const updatedReset = await PasswordReset.findOneAndUpdate(
                 filter,
-                { $set: resetData },
+                [
+                    {
+                        $set: {
+                            ...resetData,
+
+                            email: { $literal: findUser.email }, //to treat email as a string and not as an expression
+
+                            otpRequestCount: {
+                                $cond: [
+                                    isNewWindowRequired,
+                                    1,
+                                    {
+                                        $add: [
+                                            { $ifNull: ["$otpRequestCount", 0] },
+                                            1
+                                        ]
+                                    }
+                                ]
+                            },
+
+                            otpRequestWindowStartedAt: {
+                                $cond: [
+                                    isNewWindowRequired,
+                                    otpIssuedAt,
+                                    "$otpRequestWindowStartedAt"
+                                ]
+                            }
+                        }
+                    }
+                ],
                 {
                     upsert: true,
-                    new: true,
-                    runValidators: true
+                    new: true
                 }
             );
             //console.log(updatedReset)
