@@ -1,6 +1,6 @@
 import crypto from "node:crypto"
 
-const compareHashes = (hash1, hash2) => {
+const compareHashes = (hash1, hash2) => { //hash1 - receieved hash and hash2 - Stored hash
 
     //validate both SHA-256 hexadecimal hashes
     const hashPattern = /^[a-fA-F0-9]{64}$/; //ensures that hash contains exactly 64 valid hexadecimal characters
