@@ -135,6 +135,7 @@ if(!isHashMatching){
         return verificationFailure();
     }
 
+    console.log('OTP successfuly verified', resetToken)
     return {
         success: true,
         message: "OTP verified successfully",
