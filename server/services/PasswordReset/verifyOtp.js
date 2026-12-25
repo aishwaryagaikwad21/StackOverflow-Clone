@@ -1,6 +1,10 @@
 import compareHashes from "../../utils/compareHashes";
 import { hashOTP } from "../../utils/otpUtils";
 import PasswordReset from "../../models/passwordReset";
+import { generateResetToken, hashResetToken } from "../../utils/resetTokenUtils";
+import crypto from "node:crypto";
+
+const RESET_TOKEN_EXPIRY_MS = 10 * 60 * 1000;
 
 const MAX_OTP_VERIFICATION_ATTEMPTS = 5;
 
@@ -84,15 +88,55 @@ if(!isHashMatching){
     } else {
         console.log('Incorrect OTP. Failed attempts incremented');
     }
-    
+
     return verificationFailure();
 }
 
 
 //7. If OTP is correct - inactivate the OTP which was successfully verified and set the "attempt" back to 0 and there should be proper state transition
     //7a.) Generate secure random resetToken
+    const resetToken = generateResetToken()
+    
     //7b.) Hash the resetToken
+    const resetTokenHash = hashResetToken(resetToken)
+    
     //7c.) Calculate the resetToken expiry
+    const verifiedAt = new Date()
+    const resetTokenExpiresAt = new Date(verifiedAt.getTime() + RESET_TOKEN_EXPIRY_MS);
+    
     //7d.) atomically update PasswordReset document - set otpHash to null, otpExpires to null, set attempts to 0, set verifiedAt to current timestamp and resetToken related details
+    const filter = {
+        _id: getUser._id,
+        otpHash: getUser.otpHash,
+        otpIssuedAt: getUser.otpIssuedAt,
+        otpExpiresAt: { $gt: new Date() },
+        attempts: { $lt: MAX_OTP_VERIFICATION_ATTEMPTS },
+        verifiedAt: null
+    };
+
+    // Atomically consume OTP and activate reset token
+    const result = await PasswordReset.updateOne(
+        filter,
+        {
+            $set: {
+                otpHash: null,
+                otpExpiresAt: null,
+                attempts: 0,
+                verifiedAt: verifiedAt,
+                resetTokenHash: resetTokenHash,
+                resetTokenExpiresAt: resetTokenExpiresAt
+            }
+        }
+    );
 
 //8. Return the raw reset token only if database update succeeds 
+    if (result.modifiedCount !== 1) {
+        console.log("OTP is no longer eligible for verification");
+        return verificationFailure();
+    }
+
+    return {
+        success: true,
+        message: "OTP verified successfully",
+        resetToken: resetToken
+    };
