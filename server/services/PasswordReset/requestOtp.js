@@ -56,7 +56,11 @@ export const requestOtp = async (email) => {
             if (elapsedTime < RESET_COOLDOWN_MS) {
                 //console.log("Remaining hours:", Math.max(0, RESET_COOLDOWN_MS - elapsedTime) / (60 * 60 * 1000)); //no need to round - keep the comparison in milliseconds to maintain precision 
                 console.log('Reset NOT allowed. Wait for 24hours after previous reset')
-                return;
+                return{
+                    success: false,
+                    code: "RESET_COOLDOWN_ACTIVE",
+                    message: "Password reset is not allowed within 24 hours of the previous reset."
+                }
             }
         }
 
@@ -67,7 +71,11 @@ export const requestOtp = async (email) => {
 
             if (elapsedSinceOtp < OTP_RESEND_INTERVAL_MS) {
                 console.log("OTP resend NOT allowed yet");
-                return;
+                return{
+                    success: false,
+                    code: "OTP_RESEND_TOO_SOON",
+                    message: "Please wait at least 60 seconds before requesting another OTP."
+                }
             }
         }
 
@@ -83,7 +91,12 @@ export const requestOtp = async (email) => {
 
             if (isWindowActive && isLimitReached) {
                 console.log("Hourly OTP request limit reached");
-                return;
+                return{
+                    success: false,
+                    code: "OTP_REQUEST_LIMIT_REACHED",
+                    message: "Maximum of 5 OTP requests per hour reached. Please try again after the current window expires.",
+                    retryAfter: Math.ceil((OTP_REQUEST_WINDOW_MS - elapsedSinceWindowStart) / 1000)
+                }
             }
         }
     }
@@ -242,7 +255,11 @@ const issueOtp = async (findUser) => {
 
             if (error.code === 11000 && error.keyPattern?.userId) {
                 console.log("OTP request blocked by concurrent request or restriction");
-                return;
+                return{
+                    success: false,
+                    code: "OTP_REQUEST_BLOCKED",
+                    message: "OTP request blocked due to a concurrent request or an active restriction."
+                }
             }
 
             throw error;
