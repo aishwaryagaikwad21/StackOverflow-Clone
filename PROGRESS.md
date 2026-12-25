@@ -97,9 +97,19 @@ required as part of the internship.
 - Files modified:
 - Testing performed:
 - Challenges:
-- Learning outcomes:
-- Evidence:
+    - Problem description: Multiple simultaneous OTP requests could potentially bypass resend restrictions if validation and database updates were performed separately.
+    - Root cause: A race condition between reading the password reset document and updating it.
+    - Investigation: Studied MongoDB atomic operations, conditional filters, unique indexes and aggregation pipeline updates.
+    - Selected solution: Conditional findOneAndUpdate() with atomic updates and duplicate-key error handling.
+    - Reason: Reduce the possibility of multiple concurrent requests satisfying the same eligibility conditions.
+    - Verification required: Execute two simultaneous eligible OTP requests and verify that only one successfully persists a new OTP.
+- Learning outcomes: Race conditions, atomicity, database-level constraints, concurrency control and defensive backend engineering.
+- Evidence: Relevant source files, Git commit reference and concurrency test results.
 - Status:
+- Limitations: SMTP submission failure is logged after the database write, which means a failed submission can still consume an issuance and start the resend timer. It means OTP hash is already stored, request counter has already increased, 60-second resend restriction has started and user may not receive the OTP. 
+    - Why did I persist the OTP before sending the email?
+        - Because sending the email first introduces another problem. The user could receive an OTP that was never successfully stored in the database. Concurrent requests could also send multiple OTPs before database-level restrictions are enforced.
+    - Solution: delivery-status tracking or reliable background email dispatch as a future improvement
 
 #### Task 3:
 
