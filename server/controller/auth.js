@@ -23,7 +23,7 @@ export const Signup = async (req, res) => {
       { expiresIn: process.env.JWT_EXPIRES_IN || "1h" }
     );
 
-    res.status(200).json({ data: newuser, token });
+    res.status(200).json({ data: newuser, token }); //security issue - should not expose stored bcrypt hashes
   } catch (error) {
     console.log(error)
     res.status(500).json("something went wrong..");
