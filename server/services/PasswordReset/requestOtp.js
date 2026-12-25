@@ -26,7 +26,10 @@ export const requestOtp = async (email) => {
     //3. return if user doesn not exist
     if (!findUser) {
         console.log('User NOT found')
-        return;
+        return {
+            success: false,
+            message: 'User not found!'
+        };
     }
 
     //return findUser
