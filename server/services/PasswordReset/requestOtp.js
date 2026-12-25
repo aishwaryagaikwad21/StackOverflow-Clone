@@ -108,7 +108,7 @@ export const requestOtp = async (email) => {
     // Temporary delay for concurrency testing
     //await new Promise(resolve => setTimeout(resolve, 3000));
 
-    await issueOtp(findUser);
+    return await issueOtp(findUser);
 
 };
 
