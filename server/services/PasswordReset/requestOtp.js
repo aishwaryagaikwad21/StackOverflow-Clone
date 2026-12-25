@@ -236,7 +236,7 @@ const issueOtp = async (findUser) => {
                             },
 
                             otpRequestWindowStartedAt: {
-                                $cond: [
+                                $cond: [ //similar to JS ternary operator
                                     isNewWindowRequired,
                                     otpIssuedAt,
                                     "$otpRequestWindowStartedAt"
