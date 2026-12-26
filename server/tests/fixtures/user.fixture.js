@@ -1,0 +1,5 @@
+export const userFixture = {
+    name: "Test User",
+    email: "test@example.com",
+    password: "TestPassword123"
+};
