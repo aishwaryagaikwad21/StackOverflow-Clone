@@ -14,6 +14,10 @@ export const hashOTP = (otp, userId) => {
         throw new Error('OTP_SECRET is not configured')
     }
 
+    if(!otp || !userId){
+        throw new Error('otp or userId is missing')
+    }
+
     return crypto
         .createHmac("sha256", secret)
         .update(`${userId}:${otp}`)
