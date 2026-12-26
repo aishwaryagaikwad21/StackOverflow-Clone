@@ -17,3 +17,5 @@ build/
 # Logs
 *.log
 AGENTS.md
+server/.env
+server/.env.test
