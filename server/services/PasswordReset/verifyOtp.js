@@ -2,7 +2,6 @@ import compareHashes from "../../utils/compareHashes";
 import { hashOTP } from "../../utils/otpUtils";
 import PasswordReset from "../../models/passwordReset";
 import { generateResetToken, hashResetToken } from "../../utils/resetTokenUtils";
-import crypto from "node:crypto";
 
 const RESET_TOKEN_EXPIRY_MS = 10 * 60 * 1000;
 
