@@ -12,7 +12,7 @@ try {
     console.log("MongoDB connected successfully");
 
     const email = "aishwaryagaikwad21@gmail.com";
-    const otp = "516431";
+    const otp = "943915";
 
     const result = await verifyOtp(email, otp);
 
