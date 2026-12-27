@@ -1,7 +1,7 @@
-import compareHashes from "../../utils/compareHashes";
-import { hashOTP } from "../../utils/otpUtils";
-import PasswordReset from "../../models/passwordReset";
-import { generateResetToken, hashResetToken } from "../../utils/resetTokenUtils";
+import compareHashes from "../../utils/compareHashes.js";
+import { hashOTP } from "../../utils/otpUtils.js";
+import PasswordReset from "../../models/passwordReset.js";
+import { generateResetToken, hashResetToken } from "../../utils/resetTokenUtils.js";
 
 const RESET_TOKEN_EXPIRY_MS = 10 * 60 * 1000;
 
@@ -16,7 +16,7 @@ const verificationFailure = () => { //DRY principle
 };
 
 //1. Recieve email and OTP from the frontend
-const verifyOtp = async (email, otp) => {
+export const verifyOtp = async (email, otp) => {
     
     //2. Normalise and validate input format - treat OTP as a string to preserve leading zeros 
     const normalizedEmail = email.trim().toLowerCase()
@@ -47,7 +47,7 @@ const verifyOtp = async (email, otp) => {
             console.log('Try again later')
             return verificationFailure()
         }
-    }
+    
 
 //5. After successful checks of existing otp - hash the OTP and compare it with the stored hash
 const recievedOtpHash = hashOTP(otp, getUser.userId)
@@ -140,3 +140,4 @@ if(!isHashMatching){
         message: "OTP verified successfully",
         resetToken: resetToken
     };
+}
