@@ -12,6 +12,10 @@ const transporter = nodemailer.createTransport({ //creates a transporter object 
 });
 
 export const sendEmail = async ({ to, subject, text, html }) => {
+
+     // Temporary fault injection
+    //throw new Error("Simulated email delivery failure");
+
     return await transporter.sendMail({
         from: `"StackOverflow-Clone" <${process.env.SMTP_USER}>`,
         to,

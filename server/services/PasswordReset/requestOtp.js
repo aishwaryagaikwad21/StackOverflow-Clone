@@ -16,7 +16,8 @@ const OTP_REQUEST_WINDOW_MS = 60 * 60 * 1000; //1 hour window after 5 unsuccessf
 export const requestOtp = async (email) => {
 
     //1. Normalize email
-    const normalizedEmail = email.trim().toLowerCase();
+    const normalizedEmail = email.replace(/\s/g, "").toLowerCase(); //trim only removes whitespaces from start and the end hence use regex
+    console.log(normalizedEmail)
     
     //2. Find registered user
     const findUser = await user.findOne({
@@ -303,6 +304,7 @@ const issueOtp = async (findUser) => {
         }
         catch(error){
             console.error("OTP email submission failed", {
+                message: error.message, //simulated email delivery failure
                 code: error.code,
                 responseCode: error.responseCode
             });
