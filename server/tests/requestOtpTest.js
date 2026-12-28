@@ -8,7 +8,9 @@ const testRequestOtp = async () => {
 
         console.log("MongoDB connected successfully");
 
-        const result = await requestOtp("aishwaryagaikwad21@gmail.com");
+        const result = await requestOtp("AISHWARYAGAIKWAD 21@gmail.com");
+        console.log(result);
+        
 
         //console.log("Result:", result);
 

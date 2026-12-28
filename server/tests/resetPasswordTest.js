@@ -11,7 +11,7 @@ const testResetPassword = async () => {
 
         console.log("MongoDB connected successfully");
 
-        const resetToken = "a5d0d7cbb42fedc3fca1d9119a327fa496c583acecee89f4512dd4def75e768f";
+        const resetToken = "a538bc9345c5a61b237501082f9bddbe23489bc832ccd11387c8a362cd0e0e7a";
         const newPassword = "AishwaryA";
 
         const result = await resetPassword(
