@@ -33,7 +33,7 @@ export const Signup = async (req, res) => {
 export const Login = async (req, res) => {
   const { email, password } = req.body;
   try {
-    const exisitinguser = await user.findOne({ email });
+    const exisitinguser = await user.findOne({ email }).select("+password");
     if (!exisitinguser) {
       return res.status(404).json({ message: "User does not exist" });
     }
@@ -50,7 +50,12 @@ export const Login = async (req, res) => {
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN || "1h" }
     );
-    res.status(200).json({ data: exisitinguser, token });
+    
+    // Remove password hash from response
+        const userData = exisitinguser.toObject();
+        delete userData.password;
+        
+    res.status(200).json({ data: userData, token });
   } catch (error) {
     res.status(500).json("something went wrong..");
     return;
