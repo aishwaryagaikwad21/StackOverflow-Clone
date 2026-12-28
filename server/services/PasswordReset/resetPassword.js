@@ -23,7 +23,10 @@ const resetPassword = async (resetToken, newPassword) => {
     })
 
     if(!result.success){
-        return resetFailure();
+        return{
+            success: false,
+            message: 'Invalid resetToken or password format'
+        }
     }
 
      const { resetToken: validatedToken, newPassword: validatedPassword } = result.data;
@@ -39,15 +42,21 @@ const resetPassword = async (resetToken, newPassword) => {
     const now = new Date();
 
     //4. Preliminary checks - whether token exists, otp verified, unexpired and unconsumed token
-    if (
-        !resetRecord ||
-        !resetRecord.resetTokenHash ||
-        !resetRecord.verifiedAt ||
-        !resetRecord.resetTokenExpiresAt ||
-        now.getTime() >= resetRecord.resetTokenExpiresAt.getTime() ||
-        resetRecord.completedAt != null
-    ) {
+    if(!resetRecord || !resetRecord.verifiedAt || !resetRecord.resetTokenHash){
+        return{
+            success:false,
+            message: 'verify the OTP first'
+        }
+    }
+    if (!resetRecord.resetTokenExpiresAt ||now.getTime() >= resetRecord.resetTokenExpiresAt.getTime() ) {
         return resetFailure();
+    }
+
+    if(resetRecord.completedAt != null){
+        return{
+            success:false,
+            message: 'Try after 24 hours cooldown'
+        }
     }
 
     //5. Hash the new password
@@ -93,6 +102,9 @@ const resetPassword = async (resetToken, newPassword) => {
             if (resetResult.modifiedCount !== 1) {
                 throw new Error("Invalid or expired reset token");
             }
+
+            // TEMPORARY: Transaction rollback testing
+            //throw new Error("Simulated password update failure");
 
             //USER collection update
             //construct user filter
