@@ -24,3 +24,14 @@ export const sendEmail = async ({ to, subject, text, html }) => {
         html
     });
 };
+
+/* DEBUG EMAIL DELIVERY FAILURE
+console.log("SMTP HOST:", process.env.SMTP_HOST);
+    console.log("SMTP PORT:", process.env.SMTP_PORT);
+    console.log("SMTP USER configured:", !!process.env.SMTP_USER);
+    console.log("SMTP PASSWORD configured:", !!process.env.SMTP_PASS);
+
+    console.log("Environment host:", process.env.SMTP_HOST);
+    console.log("Transporter host:", transporter.options.host);
+
+*/
