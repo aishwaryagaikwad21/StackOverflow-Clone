@@ -55,7 +55,6 @@ const passwordResetSchema = new mongoose.Schema({
         resetTokenHash: {
             type: String,
             default: null,
-            index: true //the 3rd API will search the document using reset token hash
         },
 
         resetTokenExpiresAt: {
@@ -77,6 +76,17 @@ const passwordResetSchema = new mongoose.Schema({
         timestamps: true 
     }
 )
+
+//to prevent hash collision and also the 3rd API will search the document using reset token hash 
+passwordResetSchema.index(
+    { resetTokenHash: 1 },
+    {
+        unique: true,
+        partialFilterExpression: {
+            resetTokenHash: { $type: "string" }
+        }
+    }
+);
 
 passwordResetSchema.index( //creates a TTL index, which automatically deletes documents after a specified expiration time
     { expiresAt: 1 }, //tells MongoDB to create an index on the expiresAt field in ascending order.
