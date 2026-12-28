@@ -15,3 +15,10 @@ export const resetPasswordSchema = z.object({
     resetToken: resetTokenSchema,
     newPassword: passwordSchema
 }).strict();
+
+export const requestOtpSchema = z.object({
+    email: z.string()
+        .trim()
+        .email("Invalid email address")
+        .toLowerCase()
+}).strict();

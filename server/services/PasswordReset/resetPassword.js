@@ -42,22 +42,29 @@ const resetPassword = async (resetToken, newPassword) => {
     const now = new Date();
 
     //4. Preliminary checks - whether token exists, otp verified, unexpired and unconsumed token
-    if(!resetRecord || !resetRecord.verifiedAt || !resetRecord.resetTokenHash){
-        return{
-            success:false,
-            message: 'verify the OTP first'
-        }
-    }
-    if (!resetRecord.resetTokenExpiresAt ||now.getTime() >= resetRecord.resetTokenExpiresAt.getTime() ) {
-        return resetFailure();
-    }
+    // Check whether the reset token exists
+if (!resetRecord) {
+    return resetFailure();
+}
 
-    if(resetRecord.completedAt != null){
-        return{
-            success:false,
-            message: 'Try after 24 hours cooldown'
+// Check reset token validity
+        if (
+            !resetRecord.resetTokenExpiresAt ||
+            now.getTime() >= resetRecord.resetTokenExpiresAt.getTime() ||
+            !resetRecord.resetTokenHash
+        ) {
+            return resetFailure();
         }
-    }
+
+        // Check OTP verification status
+        if (!resetRecord.verifiedAt) {
+            return resetFailure();
+        }
+
+        // Check whether password reset is already completed
+        if (resetRecord.completedAt != null) {
+            return resetFailure();
+        }
 
     //5. Hash the new password
     const hashedPassword = await bcrypt.hash(validatedPassword, 12);

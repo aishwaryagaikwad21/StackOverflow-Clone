@@ -2,6 +2,7 @@ import user from '../../models/auth.js'
 import PasswordReset from '../../models/passwordReset.js'
 import { generateOTP, hashOTP } from '../../utils/otpUtils.js'
 import { sendEmail } from '../email.service.js'
+import { requestOtpSchema } from '../../validators/passwordResetValidation.js'
 
 const OTP_EXPIRY_MS = 5 * 60 * 1000; //5 min limit on otp validity
 
@@ -15,9 +16,28 @@ const OTP_REQUEST_WINDOW_MS = 60 * 60 * 1000; //1 hour window after 5 unsuccessf
 
 export const requestOtp = async (email) => {
 
+    if(!email){
+        return{
+            success: false,
+            message: 'enter the required fields'
+        }
+    }
+
     //1. Normalize email
-    const normalizedEmail = email.replace(/\s/g, "").toLowerCase(); //trim only removes whitespaces from start and the end hence use regex
-    console.log(normalizedEmail)
+    //const normalizedEmail = email.replace(/\s/g, "").toLowerCase(); //trim only removes whitespaces from start and the end hence use regex
+    //console.log(normalizedEmail)
+
+    const result = requestOtpSchema.safeParse({email})
+
+    if (!result.success) {
+        return {
+            success: false,
+            code: "INVALID_EMAIL",
+            message: "Invalid email address"
+        };
+    }
+
+    const normalizedEmail = result.data.email;
     
     //2. Find registered user
     const findUser = await user.findOne({
@@ -26,7 +46,7 @@ export const requestOtp = async (email) => {
 
     //3. return if user doesn not exist
     if (!findUser) {
-        console.log('User NOT found')
+        //console.log('User NOT found')
         return {
             success: false,
             message: 'User not found!'
@@ -300,14 +320,20 @@ const issueOtp = async (findUser) => {
                 `
             });
 
-            console.log("Email submitted:", result.messageId);
+            return{
+                success: true,
+                code: 'EMAIL_SUCCESS',
+                message: 'submitted otp to the email successfully'
+            }
+
         }
         catch(error){
-            console.error("OTP email submission failed", {
+            console.error("OTP email submission failed", error)
+            return{
                 message: error.message, //simulated email delivery failure
                 code: error.code,
                 responseCode: error.responseCode
-            });
+            }
         }
 
 }

@@ -17,6 +17,13 @@ const verificationFailure = () => { //DRY principle
 
 //1. Recieve email and OTP from the frontend
 export const verifyOtp = async (email, otp) => {
+
+    if(!email || !otp){
+        return{
+            success: false,
+            message: 'enter the required fields'
+        }
+    }
     
     //2. Normalise and validate input format - treat OTP as a string to preserve leading zeros 
     const normalizedEmail = email.trim().toLowerCase()
@@ -134,7 +141,7 @@ if(!isHashMatching){
         return verificationFailure();
     }
 
-    console.log('OTP successfuly verified', resetToken)
+    //console.log('OTP successfuly verified', resetToken)
     return {
         success: true,
         message: "OTP verified successfully",
