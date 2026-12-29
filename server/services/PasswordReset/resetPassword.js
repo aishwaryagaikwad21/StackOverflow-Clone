@@ -123,6 +123,9 @@ if (!resetRecord) {
             const userUpdate = {
                 $set: {
                     password: hashedPassword
+                },
+                $inc: {
+                    tokenVersion: 1
                 }
             };
 
