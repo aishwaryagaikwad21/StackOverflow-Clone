@@ -7,6 +7,12 @@ const userschema = mongoose.Schema({
   about: { type: String },
   tags: { type: [String] },
   joinDate: { type: Date, default: Date.now },
+  tokenVersion:{
+    type: Number,
+    default: 0,
+    required: true,
+    min: 0
+  }
 });
 
 userschema.virtual('passwordReset', {
