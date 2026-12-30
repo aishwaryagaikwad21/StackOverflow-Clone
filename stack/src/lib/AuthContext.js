@@ -1,4 +1,5 @@
 //global authentication state management using React Context API.
+//also session management
 //centralizes signup, login, logout and user information so that any component can access them without prop drilling.
 import { useState, useEffect } from "react";
 import { createContext } from "react";
@@ -64,7 +65,7 @@ export const AuthProvider = ({ children }) => { //wrapper component that provide
     }
   };
   const Login = async ({ email, password }) => {
-    setloading(true);
+    setloading(true); 
     seterror(null);
     try {
       const res = await axiosInstance.post("/user/login", {
@@ -91,6 +92,7 @@ export const AuthProvider = ({ children }) => { //wrapper component that provide
     toast.info(message);
     router.push('/auth')
   };
+
 
   useEffect(() => {
     if (!user?.token) return;
@@ -122,8 +124,14 @@ export const AuthProvider = ({ children }) => { //wrapper component that provide
     }
   }, [user?.token]);
   return (
-    <AuthContext.Provider
-      value={{ user, Signup, Login, Logout, loading, error, initializing }} //value prop specifies which states and functions are accessible to descendant components
+    /*Expose the functions through AuthContext*/
+    <AuthContext.Provider //value prop specifies which states and functions are accessible to descendant components
+      value={{ 
+        user, 
+        Signup, 
+        Login, 
+        Logout, 
+        loading, error, initializing }} 
     >
       {children}
     </AuthContext.Provider>
