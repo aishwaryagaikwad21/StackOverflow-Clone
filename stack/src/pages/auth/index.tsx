@@ -35,9 +35,9 @@ const index = () => {
     }
   };
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-6 lg:mb-8">
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4"> {/* Entire screen */}
+      <div className="w-full max-w-md"> {/* entire stackoverflow + form container */}
+        <div className="text-center mb-6 lg:mb-8"> {/* stackoverflow header container */}
           <Link href="/" className="flex items-center justify-center mb-4">
             <div className="w-6 h-6 lg:w-8 lg:h-8 bg-orange-500 rounded mr-2 flex items-center justify-center">
               <div className="w-4 h-4 lg:w-6 lg:h-6 bg-white rounded-sm flex items-center justify-center">
@@ -142,7 +142,7 @@ const index = () => {
                 {loading ? "loading" : "Log in"}
               </Button>
               <div className="text-center text-sm">
-                <Link href="#" className="text-blue-600 hover:underline">
+                <Link href="/forgot-password" className="text-blue-600 hover:underline">
                   Forgot your password?
                 </Link>
               </div>
