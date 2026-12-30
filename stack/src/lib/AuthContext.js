@@ -1,7 +1,7 @@
 //global authentication state management using React Context API.
 //also session management
 //centralizes signup, login, logout and user information so that any component can access them without prop drilling.
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { createContext } from "react";
 import axiosInstance from "./axiosinstance";
 import { toast } from "react-toastify";
@@ -52,7 +52,7 @@ export const AuthProvider = ({ children }) => { //wrapper component that provide
       });
       const { data, token } = res.data; //Extracts user information and token from the backend response.
       const userData = { ...data, token }; //ensures both React state and localStorage contain the same info
-      localStorage.setItem("user", JSON.stringify({...data,token}));
+      localStorage.setItem("user", JSON.stringify({ ...data, token }));
       setUser(userData); //this initially does NOT contain the token in the absence of const userData = { ...data, token };
       toast.success("Signup Successful");
     } catch (error) {
@@ -60,12 +60,12 @@ export const AuthProvider = ({ children }) => { //wrapper component that provide
       seterror(msg);
       toast.error(msg);
     }
-    finally{
+    finally {
       setloading(false);
     }
   };
   const Login = async ({ email, password }) => {
-    setloading(true); 
+    setloading(true);
     seterror(null);
     try {
       const res = await axiosInstance.post("/user/login", {
@@ -73,65 +73,128 @@ export const AuthProvider = ({ children }) => { //wrapper component that provide
         password,
       });
       const { data, token } = res.data;
-      const userData = {...data, token}
-      localStorage.setItem("user", JSON.stringify({...data,token}));
+      const userData = { ...data, token }
+      localStorage.setItem("user", JSON.stringify({ ...data, token }));
       setUser(userData); //same as above
       toast.success("Login Successful");
     } catch (error) {
       const msg = error.response?.data.message || "Login failed";
       seterror(msg);
       toast.error(msg);
-    } 
+    }
     finally {
       setloading(false)
     }
   };
-  const Logout = (message = "Logged out") => {
+
+  const Logout = useCallback((message = "Logged out") => {
     setUser(null);
     localStorage.removeItem("user");
     toast.info(message);
-    router.push('/auth')
-  };
+    router.replace("/auth");
+  }, [router]);
 
+  // 1. Response interceptor for invalidated sessions
+
+useEffect(() => {
+    const interceptorId =
+        axiosInstance.interceptors.response.use(
+
+            // Successful response
+            (response) => {
+                return response;
+            },
+
+            // Failed response
+            (error) => {
+
+                const status = error.response?.status;
+
+                const requestToken =
+                    error.config?.headers?.Authorization;
+
+                if (status === 401 && requestToken) {
+
+                    const storedUser =
+                        localStorage.getItem("user");
+
+                    if (storedUser) {
+
+                        try {
+
+                            const currentToken =
+                                JSON.parse(storedUser).token;
+
+                            if (
+                                requestToken ===
+                                `Bearer ${currentToken}`
+                            ) {
+                                Logout(
+                                    "Session expired. Please log in again."
+                                );
+                            }
+
+                        } catch {
+
+                            Logout(
+                                "Invalid session. Please log in again."
+                            );
+                        }
+                    }
+                }
+
+                return Promise.reject(error);
+            }
+        );
+
+    // Cleanup response interceptor
+    return () => {
+        axiosInstance.interceptors.response.eject(
+            interceptorId
+        );
+    };
+
+}, [Logout]);
 
   useEffect(() => {
     if (!user?.token) return;
 
     try {
-        const decoded = jwtDecode(user.token);
+      const decoded = jwtDecode(user.token);
 
-        if (!decoded.exp) {
-            Logout("Invalid session. Please log in again.");
-            return;
-        }
+      if (!decoded.exp) {
+        Logout("Invalid session. Please log in again.");
+        return;
+      }
 
-        const expiryTime = decoded.exp * 1000;
-        const remainingTime = expiryTime - Date.now();
+      const expiryTime = decoded.exp * 1000;
+      const remainingTime = expiryTime - Date.now();
 
-        if (remainingTime <= 0) {
-            Logout("Session expired. Please log in again.");
-            return;
-        }
+      if (remainingTime <= 0) {
+        Logout("Session expired. Please log in again.");
+        return;
+      }
 
-        const timer = setTimeout(() => {
-            Logout("Session expired. Please log in again.");
-        }, remainingTime);
+      const timer = setTimeout(() => {
+        Logout("Session expired. Please log in again.");
+      }, remainingTime);
 
-        return () => clearTimeout(timer);
+      return () => clearTimeout(timer);
 
     } catch (error) {
-        Logout("Invalid session. Please log in again.");
+      Logout("Invalid session. Please log in again.");
     }
-  }, [user?.token]);
+  }, [user?.token, Logout]);
   return (
     /*Expose the functions through AuthContext*/
     <AuthContext.Provider //value prop specifies which states and functions are accessible to descendant components
-      value={{ 
-        user, 
-        Signup, 
-        Login, 
-        Logout, 
-        loading, error, initializing }} 
+      value={{
+        user,
+        Signup,
+        Login,
+        Logout,
+        loading, error, initializing
+      }}
     >
       {children}
     </AuthContext.Provider>
