@@ -19,3 +19,4 @@ build/
 AGENTS.md
 server/.env
 server/.env.test
+PROGRESS.md
