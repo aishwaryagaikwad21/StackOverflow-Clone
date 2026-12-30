@@ -7,16 +7,37 @@ const axiosInstance = axios.create({
     "Content-Type": "application/json",
   },
 });
+const publicRoutes = [
+    "/user/login",
+    "/user/signup",
+    "/password-reset/request-otp",
+    "/password-reset/verify-otp",
+    "/password-reset/new-password"
+];
+
 axiosInstance.interceptors.request.use((req) => {
-  if (typeof window !== "undefined") {
-    const user = localStorage.getItem("user");
-    if (user) {
-      const token = JSON.parse(user).token;
-      if (token) {
-        req.headers.Authorization = `Bearer ${token}`;
-      }
+
+    const isPublicRoute = publicRoutes.includes(req.url);
+
+    if (typeof window !== "undefined" && !isPublicRoute) {
+
+        const storedUser = localStorage.getItem("user");
+
+        if (storedUser) {
+            try {
+                const token = JSON.parse(storedUser).token;
+
+                if (token) {
+                    req.headers.Authorization = `Bearer ${token}`;
+                }
+
+            } catch (error) {
+                console.error("Unable to read authentication state");
+            }
+        }
     }
-  }
-  return req;
+
+    return req;
 });
+
 export default axiosInstance;

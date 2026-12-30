@@ -20,11 +20,20 @@ const auth = async (req, res, next) => {
 
         const authenticatedUser = await user
             .findById(decodedata.id)
-            .select("_id name email");
+            .select("_id name email tokenVersion");
 
         if (!authenticatedUser) {
             return res.status(401).json({
                 message: "User not found"
+            });
+        }
+
+        if (
+            !Number.isSafeInteger(decodedata.tokenVersion) ||
+            decodedata.tokenVersion !== authenticatedUser.tokenVersion
+        ) {
+            return res.status(401).json({
+                message: "Session expired. Please log in again."
             });
         }
 
