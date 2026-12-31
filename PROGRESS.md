@@ -240,7 +240,7 @@ required as part of the internship.
     | Successful password reset cooldown | 24 hours |
     | Password length | 8–72 characters |
     | Password character policy | Uppercase and lowercase English letters permitted |
-    | Password hashing | Argon2 |
+    | Password hashing | bcrypt (cost factor 12) |
     | OTP storage | Hashed |
     | Reset token storage | Hashed |
     | Existing JWT invalidation | Token versioning |
