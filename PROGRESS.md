@@ -7,7 +7,7 @@
 - Organization: Elevance Skills Technology
 - Domain: Full Stack Web Development
 - Duration: 3 Months
-- Start Date:
+- Start Date: 15 December 2026
 - Target Completion Date: 10 March 2027
 - Project: Stack Overflow Clone
 - Intern Name: Aishwarya Gaikwad
@@ -65,7 +65,7 @@ required as part of the internship.
 | Task | Description | Status | Completion Date |
 |---|---|---|---|
 | Task 1 | Community Feed | Pending | |
-| Task 2 | Forgot Password | In Progress | |
+| Task 2 | Forgot Password | Completed | |
 | Task 3 | TBD | Pending | |
 | Task 4 | TBD | Pending | |
 | Task 5 | TBD | Pending | |
@@ -86,8 +86,6 @@ required as part of the internship.
 - Learning outcomes:
 - Evidence:
 - Status:
-
-#### Task 2: Forgot Password
 
 #### Task 2: Forgot Password
 
